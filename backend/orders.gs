@@ -26,7 +26,7 @@ var PLUS_REF_ = { lat: 30.05, lng: 31.25 };   // مرجع تقريبي (القا
 var KM_RATE = 10;                   // تسعيرة الكيلو الافتراضية (بتتكتب في عمود "تسعيرة الكيلو" لكل أوردر، وتقدر تعدّلها هناك)
 var ARRIVE_M = 50;                  // المندوب "وصل" لما يفضل عليه حوالي كده متر (على الطريق مش خط مستقيم)
 
-var SCRIPT_VERSION = "murad-rider-2026-11-13";
+var SCRIPT_VERSION = "murad-rider-2026-11-29-chat";
 var MAX_ACTIVE = 3;                 // أقصى عدد طلبات ممكن الطيار الواحد يكون شايلها في نفس الوقت (غيّره لو عايز)
 var FCM_CHANNEL = "ouf_orders_v2"; // لازم يطابق قناة الإشعارات في تطبيق الطيار
 var LOGIN_MAX_FAILS = 8;            // محاولات دخول غلط قبل القفل المؤقت (10 دقايق)
@@ -349,6 +349,7 @@ function doPost_(e) {
     var d = JSON.parse(e.postData.contents), a = d.action;
     if (a === "pilotLogin") return out_(pilotLogin_(d));
     if (a === "riderOrders") return out_(riderOrders_(d));
+    if (CHAT_ACTIONS_[a]) return out_(chatHandle_(d));      // شات العميل ↔ المندوب (chat.gs) - بيدير القفل بنفسه
     if (a !== "newOrder" && a !== "custToken" && !RIDER_WRITE[a]) return out_({ ok: false, error: "action" });
     // اللي مش محتاج قفل (كتابة خلية واحدة / إشعار / حساب مسافة): بيتنفّذ فوراً من غير ما يستنّى حد
     if (a === "riderShift") return out_(riderShift_(d));
@@ -473,6 +474,7 @@ function myOrders_(idsParam, bonsParam) {
   }
   // طلب التطبيق عارفه ومش موجود لا في الطلبات ولا في المكتملة = اتمسح/اتلغى (من الشيت أو من الإدارة)
   if (sh && arc) ids.forEach(function (c) { if (!found[c]) out.push({ cid: c, status: "cancelled" }); });
+  try { chatAnnotate_(out); } catch (e) {}      // غير المقروء من الشات على كل طلب (chat.gs)
   return { ok: true, orders: out };
 }
 
@@ -1232,7 +1234,8 @@ function riderOrders_(d) {
       hist.push(h);
     }
   }
-  return { ok: true, status: "success", pilot: pilotInfo_(a), pool: pool, mine: mine, history: hist, store: STORE_LOCATION, serverTime: new Date().getTime() };
+  var chat = {}; try { chat = chatMapFor_(mine.map(function (o) { return o.bon; }), "rider"); } catch (e) {}      // غير المقروء من الشات لكل طلب بتاعي (chat.gs)
+  return { ok: true, status: "success", pilot: pilotInfo_(a), pool: pool, mine: mine, history: hist, chat: chat, store: STORE_LOCATION, serverTime: new Date().getTime() };
 }
 
 // ---- قبول طلب: الأسرع ياخده (بيتنفذ جوه القفل فمحدش يقدر يقبل نفس الطلب مرتين) ----
