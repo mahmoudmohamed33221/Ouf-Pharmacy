@@ -1206,6 +1206,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
       let s = await p.checkPermissions();
       if(s.receive !== "granted"){ if(!ask || s.receive === "denied") return; s = await p.requestPermissions(); if(s.receive !== "granted") return; }
       try{ await p.createChannel({id:"ouf_orders_v2", name:"حالة الطلب", description:"إشعارات حالة طلبك", importance:5, visibility:1, vibration:true, lights:true}); }catch(e){}
+      try{ await p.createChannel({id:"ouf_chat_v1", name:"رسائل المندوب", description:"رسائل المحادثة مع المندوب", importance:5, visibility:1, vibration:true, lights:true}); }catch(e){}
       try{ await p.createChannel({id:"ouf_brand_v2", name:"رسائل الصيدلية", description:"رسائل وعروض من صيدلية عوف", importance:5, visibility:1, vibration:true, lights:true}); }catch(e){}
       try{ await p.createChannel({id:"ouf_brand_quiet_v2", name:"رسائل الصيدلية (ليلاً)", description:"رسائل الصيدلية بالليل", importance:4, visibility:1, vibration:true}); }catch(e){}
       await p.removeAllListeners();
@@ -1216,6 +1217,7 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
         try{
           if(d.type === "offer"){ openOfferFromPush(d.id); return; }
           if(d.type === "brand"){ show("home"); return; }
+          if(d.type === "chat"){ show("orders"); if(window.Orders) window.Orders.sync(); setTimeout(() => { try{ window.Chat && window.Chat.open(+d.bon); }catch(e){} }, 450); return; }
           show("orders"); if(window.Orders) window.Orders.sync();
         }catch(e){}
       });
