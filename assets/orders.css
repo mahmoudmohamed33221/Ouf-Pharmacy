@@ -253,3 +253,11 @@ html[data-theme="dark"] .inv-t tr.ship td.inv-n,html[data-theme="dark"] .inv-t t
 .panel,.rw,.c,.offer-card,.rg-card,html[data-theme="dark"] .panel,html[data-theme="dark"] .rw,html[data-theme="dark"] .c,html[data-theme="dark"] .rg-card{border:2px solid var(--or)}
 .offer-empty,html[data-theme="dark"] .offer-empty{border-color:var(--or)}
 .c.on,.c.on:hover{box-shadow:0 0 0 2px var(--or-l),0 6px 18px rgba(227,6,19,.28)}
+
+/* زرار الشات مع الطيار */
+.od-pilot{gap:8px}
+.pchat{position:relative;width:40px;height:40px;border-radius:50%;background:#F59E0B;display:grid;place-items:center;box-shadow:0 4px 12px rgba(245,158,11,.38);border:0;cursor:pointer;flex:none}
+.pchat svg{width:20px;height:20px;fill:none;stroke:#1a1205;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pchat:active{transform:scale(.93)}
+.pchat .cbd{border-color:var(--bg)}
+html[data-theme="dark"] .pchat .cbd{border-color:#141416}
