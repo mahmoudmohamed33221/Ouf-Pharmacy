@@ -68,7 +68,8 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) return;
-        var by = {}; (j.orders || []).forEach(function (s) { by[s.cid] = s; });
+        var by = {}, cm = {}; (j.orders || []).forEach(function (s) { by[s.cid] = s; if (s.bon && s.chat) cm[s.bon] = s.chat; });
+        try { if (window.Chat) Chat.feed(cm); } catch (e) {}
         list.forEach(function (o) {
           var s = by[o.cid]; if (!s) return;
           if (s.status === "cancelled") { if (!isDone(o)) { o.status = "cancelled"; o.final = true; o.arrived = false; o.cancelledAt = Date.now(); } return; }      // الطلب اتمسح/اتلغى: ينزل في المستلمة بعلامة "تم إلغاء الطلب"
@@ -90,6 +91,7 @@
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     bike: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M7.4 18h9.2M16.6 18l-2.3-9.5H11.5M13.6 6h3.6"/><rect x="2.5" y="7.5" width="7.5" height="6" rx="1.2"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.7-5A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
     cross: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'
   };
   // ===== الفاتورة =====
@@ -154,6 +156,7 @@
     if (st === "delivering" && o.custEta) eta = '<div class="od-eta">' + I.clock + "الوصول إليك خلال <b>" + esc(o.custEta) + "</b></div>";
     else if ((st === "accepted" || st === "preparing") && o.shopEta) eta = '<div class="od-eta">' + I.clock + "الطيار يصل للصيدلية خلال <b>" + esc(o.shopEta) + "</b></div>";
     var pilot = o.pilotName ? '<div class="od-pilot"><span class="pi">' + I.bike + "</span><div><small>الطيار</small><b>" + esc(o.pilotName) + "</b></div>" +
+      (o.bon ? '<button type="button" class="pchat" data-chat="' + o.bon + '" aria-label="محادثة مع الطيار">' + I.chat + (window.Chat ? Chat.badge(o.bon) : "") + "</button>" : "") +
       (tel(o.pilotPhone) ? '<a class="pcall" href="tel:' + tel(o.pilotPhone) + '" aria-label="اتصال بالطيار">' + I.phone + "</a>" : "") + "</div>" : "";
     var arr = st === "arrived" ? '<div class="od-arr">' + I.bike + "تم وصول المندوب إلى موقعك</div>" : "";
     var note = o.rejected === "banned" ? '<div class="od-warn">تعذر تسجيل الطلب. تواصل مع الصيدلية.</div>' : "";
@@ -208,11 +211,25 @@
     clearInterval(viewT); viewT = setInterval(function () { if (document.body.dataset.view !== "orders") { clearInterval(viewT); return; } if (!document.hidden) { sync(); push(); } }, 5000);
   }
 
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-chat]"); if (!b) return;
+    e.preventDefault(); if (window.Chat) Chat.open(+b.getAttribute("data-chat"));
+  });
+  function byBon(bon) { for (var i = 0; i < list.length; i++) if (Number(list[i].bon) === Number(bon)) return list[i]; return null; }
+  try {
+    if (window.Chat) Chat.init({
+      role: "customer", url: CFG.ORDERS_URL, history: true,
+      creds: function (bon) { var o = byBon(bon); return { cid: o ? o.cid : "" }; },
+      peer: function (bon) { var o = byBon(bon) || {}; return { name: o.pilotName ? "الطيار " + String(o.pilotName).trim().split(/\s+/).slice(0, 2).join(" ") : "", phone: tel(o.pilotPhone), sub: "طلب #" + (o.bon || "") }; },
+      quick: ["هتوصل امتى؟", "أنا مستنيك 👋", "ممكن تتصل بيا؟", "شكراً 🌹"],
+      onUnread: function () { lastSig = ""; render(); }
+    });
+  } catch (e) {}
   window.addEventListener("online", function () { push(); sync(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { push(); sync(); } });
   render(); badge(); push(); sync();
   function reset() { list = []; openInv = {}; lastSig = ""; save(); render(); badge(); }
   function cids() { return list.filter(function (o) { return o.cid; }).map(function (o) { return o.cid; }); }
-  window.Orders = { cids: cids, whenBon: whenBon, reset: reset, add: add, open: open, sync: sync, render: render, flash: flash, flashNow: flashNow };
+  window.Orders = { byBon: byBon, cids: cids, whenBon: whenBon, reset: reset, add: add, open: open, sync: sync, render: render, flash: flash, flashNow: flashNow };
 })();
 
