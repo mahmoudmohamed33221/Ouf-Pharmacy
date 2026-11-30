@@ -42,9 +42,9 @@ html:not([data-theme="dark"]) .cht.r-rider{--out:#d7f7e1;--outtx:#08301c;--acc:#
 .cht .me.first .b{border-top-left-radius:4px}
 .cht .them.first .b{border-top-right-radius:4px}
 .cht .tx{line-height:1.55;white-space:normal;padding-inline-end:0}
-.cht .tx::after{content:"";display:inline-block;width:58px}
+.cht .tx::after{content:"";display:inline-block;width:50px}
 .cht .them .tx::after{width:44px}
-.cht .mt{position:absolute;bottom:4px;left:8px;display:flex;align-items:center;gap:3px;font-size:10.5px;opacity:.72;direction:ltr}
+.cht .mt{position:absolute;bottom:2px;left:5px;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;font-size:9.5px;line-height:1;opacity:.75;direction:ltr}
 .cht .mt time{direction:rtl}
 .cht .tkw{display:inline-flex;width:17px;height:13px}
 .cht .tk{width:100%;height:100%;stroke-width:1.9}
@@ -61,8 +61,8 @@ html:not([data-theme="dark"]) .cht.r-rider{--out:#d7f7e1;--outtx:#08301c;--acc:#
 .cht .cud span{background:var(--accsoft);color:var(--acc)}
 /* صور */
 .cht .b.image{padding:3px 3px 5px}
-.cht .b.image .mt{bottom:9px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:1px 6px;opacity:1}
-.cht .b.image.hascap .mt{background:none;color:inherit;opacity:.72;bottom:4px}
+.cht .b.image .mt{bottom:7px;left:7px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:1px 6px;opacity:1}
+.cht .b.image.hascap .mt{background:none;color:inherit;opacity:.75;bottom:2px;left:5px}
 .cht .im{position:relative;border-radius:11px;overflow:hidden;background:var(--sys);cursor:pointer;max-width:100%}
 .cht .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;-webkit-user-drag:none}
 .cht .im img.ld{opacity:1}
@@ -241,3 +241,5 @@ html:not([data-theme="dark"]) .cht .cm.me .rq{background:rgba(0,0,0,.06);border-
 .cht .aw{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .cht .cm.scrub .wd{transform:scale(1.35);transition:transform .12s}
 .cht .wd{transition:transform .12s}
+
+.cht .mt .tkw{display:inline-flex;width:14px;height:11px}.cht .mt .tkw svg{width:100%;height:100%}
