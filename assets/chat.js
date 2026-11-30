@@ -93,8 +93,15 @@
   function b64ToBlob(b64, mime) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime || "application/octet-stream" }); }
   function blobToB64(b) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1] || ""); }; r.onerror = no; r.readAsDataURL(b); }); }
   function mediaPut(fid, blob) { mediaMem[fid] = { url: URL.createObjectURL(blob), blob: blob }; if (CS) CS.then(function (c) { return c.put("/chatmedia/" + fid, new Response(blob, { headers: { "Content-Type": blob.type } })); }).catch(function () {}); }
+  var mediaInfl = {};
   function mediaGet(bon, fid, mime) {
     if (mediaMem[fid]) return Promise.resolve(mediaMem[fid]);
+    if (mediaInfl[fid]) return mediaInfl[fid];
+    var pr = mediaGet2(bon, fid, mime); mediaInfl[fid] = pr;
+    var clr = function () { delete mediaInfl[fid]; }; pr.then(clr, clr);
+    return pr;
+  }
+  function mediaGet2(bon, fid, mime) {
     var fromCache = CS ? CS.then(function (c) { return c.match("/chatmedia/" + fid); }).then(function (r) { return r ? r.blob() : null; }).catch(function () { return null; }) : Promise.resolve(null);
     return fromCache.then(function (b) {
       if (b) { mediaMem[fid] = { url: URL.createObjectURL(b), blob: b }; return mediaMem[fid]; }
@@ -145,8 +152,9 @@
       '<div class="cht-quick" data-r="quick" hidden></div>' +
       '<div class="cht-note" data-r="note" hidden></div>' +
       '<div class="cht-bar" data-r="bar">' +
+      '<div class="inp"><textarea data-r="inp" rows="1" placeholder="اكتب رسالة…" maxlength="2000"></textarea>' +
       '<button class="ab" data-a="attach" aria-label="إرفاق">' + ic("clip") + '</button>' +
-      '<div class="inp"><textarea data-r="inp" rows="1" placeholder="اكتب رسالة…" maxlength="2000"></textarea></div>' +
+      '<button class="ab cm2" data-a="cam" aria-label="كاميرا" data-r="camb">' + ic("cam") + '</button></div>' +
       '<button class="sb mic" data-a="main" data-r="main" aria-label="تسجيل صوتي">' + ic("mic") + '</button></div>' +
       '<div class="cht-rec" data-r="rec" hidden><button class="rb del" data-a="rcancel" aria-label="إلغاء">' + ic("trash") + '</button>' +
       '<div class="rm"><i class="rd"></i><b data-r="rt">٠:٠٠</b><div class="lv" data-r="lv"></div></div>' +
@@ -185,7 +193,7 @@
     if (e.target.closest(".mtip")) return;
     if (!a) { var f = e.target.closest(".tk.fail"); if (f) { var row = f.closest(".cm"); retryItem(row && row.dataset.cli); } return; }
     var act = a.getAttribute("data-a");
-    if (act === "back") Chat.back(); else if (act === "down") scrollEnd(true); else if (act === "attach") attachSheet();
+    if (act === "back") Chat.back(); else if (act === "down") scrollEnd(true); else if (act === "attach") attachSheet(); else if (act === "cam") { var fc = $('[data-r="fcam"]'); if (fc) fc.click(); }
     else if (act === "main") { var has = $('[data-r="inp"]').value.trim(); if (has) sendFromInput(); else startRec(); }
     else if (act === "rcancel") stopRec(false); else if (act === "rsend") stopRec(true);
     else if (act === "q") sendText(a.getAttribute("data-t"));
@@ -255,9 +263,15 @@
     if (O.onUnread) try { O.onUnread(UN); } catch (e2) {}
   }
 
+  function cleanName(n) {
+    var w = String(n || "").replace(/^(الطيار|المندوب|العميل)\s+/, "").trim().split(/\s+/), o = [];
+    w.forEach(function (x) { if (x && o[o.length - 1] !== x) o.push(x); });
+    return o.join(" ");
+  }
   function header() {
-    var p = peerInfo(S.bon), nm = S.name || p.name || (O.role === "customer" ? "المندوب" : "العميل"), ph = S.phone || p.phone || "";
-    $('[data-r="name"]').textContent = nm;
+    var p = peerInfo(S.bon), nm = cleanName(S.name || p.name) || (O.role === "customer" ? "المندوب" : "العميل"), ph = S.phone || p.phone || "";
+    var lbl = O.role === "customer" ? "المندوب" : "العميل";
+    $('[data-r="name"]').innerHTML = '<span class="rl">' + lbl + ":</span> " + esc(nm);
     var av = $('[data-r="av"]'); av.innerHTML = O.role === "customer" ? ic("bike") : ic("user");
     var call = $('[data-r="call"]'); if (ph) { call.href = "tel:" + ph; call.hidden = false; } else call.hidden = true;
     subline();
@@ -269,8 +283,8 @@
     else if (S.typing) { t = "بيكتب الآن…"; cls = "act"; }
     else if (S.online) { t = "متصل الآن"; cls = "on"; }
     else if (S.seen) t = "آخر ظهور " + ago(S.seen);
-    else t = "طلب #" + num(S.bon);
-    var s = $('[data-r="sub"]'); s.textContent = t; s.className = cls;
+    var s = $('[data-r="sub"]'); s.className = cls;
+    s.innerHTML = '<span class="bn">#' + esc(String(S.bon)) + "</span>" + (t ? '<span class="sp">·</span><span class="st">' + esc(t) + "</span>" : "");
   }
 
   // ---------- عناصر الرسايل ----------
@@ -300,7 +314,7 @@
         (m.text ? '<div class="tx cap">' + linkify(m.text) + "</div>" : "") + metaHtml(m, mine);
       if (m.text) b.classList.add("hascap");
     } else if (m.kind === "audio") {
-      b.innerHTML = '<div class="au"><button class="ap" aria-label="تشغيل">' + ic("play") + '</button><div class="aw" dir="ltr"><div class="wb">' + bars(m.pk, 34) + '</div><div class="wp"></div></div><span class="ad">' + dur(m.dur) + '</span><button class="as" title="السرعة">١×</button></div>' + metaHtml(m, mine);
+      b.classList.add("hasau"); b.innerHTML = '<div class="au"><button class="ap" aria-label="تشغيل">' + ic("play") + '</button><div class="am"><div class="aw" dir="rtl"><div class="wb">' + bars(m.pk, 38) + '</div><div class="wp"></div></div><div class="ar" dir="rtl"><span class="ad">' + dur(m.dur) + '</span><button class="as" title="السرعة">١×</button></div></div></div>' + metaHtml(m, mine);
     } else {
       b.innerHTML = '<div class="tx">' + linkify(m.text) + "</div>" + metaHtml(m, mine);
     }
@@ -379,32 +393,42 @@
     var root_ = m.el, btn = root_.querySelector(".ap"), wave = root_.querySelector(".aw"), prog = root_.querySelector(".wp"), tm = root_.querySelector(".ad"), spd = root_.querySelector(".as"), au = null, rate = 1;
     var wb = root_.querySelector(".wb");
     function ui(playing) { btn.innerHTML = ic(playing ? "pause" : "play"); root_.classList.toggle("playing", playing); }
-    function ensure() {
+    var loading = false, want = false;
+    function attach_(r) {
+      m.localUrl = r.url; au = new Audio(); au.preload = "auto"; au.src = r.url;
+      au.addEventListener("timeupdate", function () { var d = au.duration && isFinite(au.duration) ? au.duration : (m.dur || 1); var p = Math.min(1, au.currentTime / d); wb.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tm.textContent = dur(au.currentTime); });
+      au.addEventListener("ended", function () { ui(false); wb.style.setProperty("--p", "0%"); tm.textContent = dur(m.dur); });
+      au.addEventListener("pause", function () { ui(false); });
+      au.addEventListener("playing", function () { ui(true); });
+      au.addEventListener("error", function () { ui(false); au = null; m.localUrl = ""; toast("جهازك مش بيدعم تشغيل الرسالة دي"); });
+    }
+    function load() {
       if (au) return Promise.resolve(au);
+      if (loading) return loading;
       var src = m.localUrl ? Promise.resolve({ url: m.localUrl }) : (m.fid ? mediaGet(S && S.bon, m.fid, m.mime) : Promise.reject());
       btn.classList.add("busy");
-      return src.then(function (r) {
-        btn.classList.remove("busy"); if (!r || !r.url) { toast(r && r.err === "expired" ? "انتهت صلاحية الرسالة الصوتية" : "تعذّر تحميل الرسالة الصوتية"); return null; }
-        m.localUrl = r.url; au = new Audio(r.url); au.preload = "auto";
-        au.addEventListener("timeupdate", function () { var d = au.duration && isFinite(au.duration) ? au.duration : (m.dur || 1); var p = Math.min(1, au.currentTime / d); wb.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tm.textContent = dur(au.currentTime); });
-        au.addEventListener("ended", function () { ui(false); wb.style.setProperty("--p", "0%"); tm.textContent = dur(m.dur); });
-        au.addEventListener("pause", function () { ui(false); });
-        au.addEventListener("error", function () { ui(false); toast("جهازك مش بيدعم تشغيل الرسالة دي"); au = null; });
-        return au;
-      }).catch(function () { btn.classList.remove("busy"); return null; });
+      loading = src.then(function (r) {
+        btn.classList.remove("busy"); loading = false;
+        if (!r || !r.url) { want = false; toast(r && r.err === "expired" ? "انتهت صلاحية الرسالة الصوتية" : "تعذّر تحميل الرسالة الصوتية"); return null; }
+        if (!au) attach_(r); return au;
+      }).catch(function () { btn.classList.remove("busy"); loading = false; want = false; return null; });
+      return loading;
+    }
+    function ensure() { return load(); }
+    function playNow(a) {
+      if (audioCur && audioCur !== a) { try { audioCur.pause(); } catch (e) {} }
+      audioCur = a; a.playbackRate = rate; var pr = a.play(); ui(true);
+      if (pr && pr.catch) pr.catch(function () { ui(false); });
     }
     btn.onclick = function (ev) {
       ev.stopPropagation();
-      ensure().then(function (a) {
-        if (!a) return;
-        if (!a.paused) { a.pause(); return; }
-        if (audioCur && audioCur !== a) { try { audioCur.pause(); } catch (e) {} }
-        audioCur = a; a.playbackRate = rate; var pr = a.play(); ui(true); if (pr && pr.catch) pr.catch(function () { ui(false); });
-      });
+      if (au) { if (!au.paused) { au.pause(); return; } playNow(au); return; }
+      if (loading) { want = !want; btn.classList.toggle("want", want); return; }      // لسه بيتحمّل: الضغطات الزيادة متلغيش التشغيل
+      want = true; load().then(function (a) { if (a && want) { want = false; playNow(a); } });
     };
-    wave.onclick = function (ev) { ev.stopPropagation(); ensure().then(function (a) { if (!a) return; var r = wave.getBoundingClientRect(), p = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); var d = a.duration && isFinite(a.duration) ? a.duration : (m.dur || 0); if (d) a.currentTime = d * p; }); };
+    wave.onclick = function (ev) { ev.stopPropagation(); ensure().then(function (a) { if (!a) return; var r = wave.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.right - ev.clientX) / r.width)); var d = a.duration && isFinite(a.duration) ? a.duration : (m.dur || 0); if (d) a.currentTime = d * p; }); };
     spd.onclick = function (ev) { ev.stopPropagation(); rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; spd.textContent = rate === 1 ? "١×" : rate === 1.5 ? "١٫٥×" : "٢×"; if (au) au.playbackRate = rate; };
-    if (m.fid && !m.localUrl) mediaGet(S && S.bon, m.fid, m.mime);         // تحميل مسبق
+    if (m.fid || m.localUrl) load().then(function (a) { if (a && want) { want = false; playNow(a); } });         // تحميل مسبق + تجهيز المشغّل
   }
 
   // ---------- قايمة النسخ ----------
@@ -430,9 +454,9 @@
   function downBtn() { var d = $('[data-r="down"]'), show = !atBottom(220); d.hidden = !show; var i = $('[data-r="dn"]'); i.textContent = S && S.newCount ? num(S.newCount) : ""; i.hidden = !(S && S.newCount); }
 
   // ---------- الكتابة والإرسال ----------
-  function autoGrow() { var t = $('[data-r="inp"]'); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 124) + "px"; }
+  function autoGrow() { var t = $('[data-r="inp"]'), mx = Math.max(96, Math.min(240, Math.round((root.innerHeight || 700) * 0.34))); t.style.height = "auto"; var h = Math.min(t.scrollHeight, mx); t.style.height = h + "px"; t.style.overflowY = t.scrollHeight > mx ? "auto" : "hidden"; var ib = t.parentNode; if (ib) ib.classList.toggle("tall", h > 30); }
   function mainBtn() {
-    var has = !!$('[data-r="inp"]').value.trim(), b = $('[data-r="main"]'); b.classList.toggle("mic", !has); b.innerHTML = ic(has ? "send" : "mic"); b.setAttribute("aria-label", has ? "إرسال" : "تسجيل صوتي"); quickBar();
+    var has = !!$('[data-r="inp"]').value.trim(), b = $('[data-r="main"]'); b.classList.toggle("mic", !has); var cb = $('[data-r="camb"]'); if (cb) cb.hidden = has; b.innerHTML = ic(has ? "send" : "mic"); b.setAttribute("aria-label", has ? "إرسال" : "تسجيل صوتي"); quickBar();
   }
   function onInput() {
     autoGrow(); mainBtn(); if (!S) return; S.lastAct = now();
