@@ -272,8 +272,15 @@
     w.forEach(function (x) { if (x && o[o.length - 1] !== x) o.push(x); });
     return o.join(" ");
   }
+  function nameUnits(nm) {          // "عبد" + الاسم اللي بعده = اسم واحد (عبد الله / عبد الرحمن...)
+    var w = String(nm).split(/\s+/).filter(Boolean), u = [];
+    for (var i = 0; i < w.length; i++) {
+      if (/^عبد$/.test(w[i]) && i + 1 < w.length) { u.push(w[i] + " " + w[i + 1]); i++; } else u.push(w[i]);
+    }
+    return u;
+  }
   function fitName(nm) {
-    var el_ = $('[data-r="name"]'), w = String(nm).split(/\s+/), n = Math.min(w.length, 3);      // أول 3 أسماء بس
+    var el_ = $('[data-r="name"]'), w = nameUnits(nm), n = Math.min(w.length, 3);      // أول 3 أسماء بس
     function put() { el_.textContent = w.slice(0, n).join(" "); }
     put();
     var tries = 0;
