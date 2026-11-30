@@ -144,7 +144,7 @@
     DOM = el("div", "cht r-" + O.role); DOM.id = "cht"; DOM.hidden = true; DOM.setAttribute("dir", "rtl");
     DOM.innerHTML =
       '<div class="cht-hd"><button class="hb" data-a="back" aria-label="رجوع">' + ic("back") + '</button><div class="av" data-r="av"></div>' +
-      '<div class="who" data-a="who"><b data-r="name"></b><small data-r="sub"></small></div>' +
+      '<div class="who" data-a="who"><em data-r="role"></em><b data-r="name"></b><small data-r="sub"></small></div>' +
       '<a class="hb call" data-r="call" aria-label="اتصال">' + ic("phone") + '</a></div>' +
       '<div class="cht-net" data-r="net" hidden>جاري الاتصال…</div>' +
       '<div class="cht-body" data-r="body"><div class="cht-list" data-r="list"></div></div>' +
@@ -271,7 +271,7 @@
   function header() {
     var p = peerInfo(S.bon), nm = cleanName(S.name || p.name) || (O.role === "customer" ? "المندوب" : "العميل"), ph = S.phone || p.phone || "";
     var lbl = O.role === "customer" ? "المندوب" : "العميل";
-    $('[data-r="name"]').innerHTML = '<span class="rl">' + lbl + ":</span> " + esc(nm);
+    $('[data-r="role"]').textContent = lbl; $('[data-r="name"]').textContent = nm;
     var av = $('[data-r="av"]'); av.innerHTML = O.role === "customer" ? ic("bike") : ic("user");
     var call = $('[data-r="call"]'); if (ph) { call.href = "tel:" + ph; call.hidden = false; } else call.hidden = true;
     subline();
@@ -314,7 +314,11 @@
         (m.text ? '<div class="tx cap">' + linkify(m.text) + "</div>" : "") + metaHtml(m, mine);
       if (m.text) b.classList.add("hascap");
     } else if (m.kind === "audio") {
-      b.classList.add("hasau"); b.innerHTML = '<div class="au"><button class="ap" aria-label="تشغيل">' + ic("play") + '</button><div class="am"><div class="aw" dir="rtl"><div class="wb">' + bars(m.pk, 38) + '</div><div class="wp"></div></div><div class="ar" dir="rtl"><span class="ad">' + dur(m.dur) + '</span><button class="as" title="السرعة">١×</button></div></div></div>' + metaHtml(m, mine);
+      b.classList.add("hasau");
+      var sv = '<div class="slot"><span class="sv">' + ic(m.from === "rider" ? "bike" : "user") + '<i class="mb">' + ic("mic") + '</i></span><button class="as" title="السرعة">١×</button></div>';
+      var pl = '<button class="ap" aria-label="تشغيل">' + ic("play") + '</button>';
+      var am = '<div class="am"><div class="aw" dir="ltr"><div class="wb">' + bars(m.pk, 36) + '</div></div><div class="ar" dir="ltr"><span class="ad">' + dur(m.dur) + '</span></div></div>';
+      b.innerHTML = '<div class="au">' + (mine ? sv + pl + am : pl + am + sv) + "</div>" + metaHtml(m, mine);
     } else {
       b.innerHTML = '<div class="tx">' + linkify(m.text) + "</div>" + metaHtml(m, mine);
     }
@@ -390,14 +394,19 @@
 
   // ---------- صوت (تشغيل) ----------
   function hookAudio(m) {
-    var root_ = m.el, btn = root_.querySelector(".ap"), wave = root_.querySelector(".aw"), prog = root_.querySelector(".wp"), tm = root_.querySelector(".ad"), spd = root_.querySelector(".as"), au = null, rate = 1;
+    var root_ = m.el, btn = root_.querySelector(".ap"), wave = root_.querySelector(".aw"), tm = root_.querySelector(".ad"), spd = root_.querySelector(".as"), au = null, rate = 1;
     var wb = root_.querySelector(".wb");
-    function ui(playing) { btn.innerHTML = ic(playing ? "pause" : "play"); root_.classList.toggle("playing", playing); }
-    var loading = false, want = false;
+    function ui(playing) { btn.innerHTML = ic(playing ? "pause" : "play"); root_.classList.toggle("playing", playing); if (playing) root_.classList.add("heard"); }
+    var loading = false, want = false, barEls = wb.querySelectorAll("i"), lastN = -1;
+    function setProg(p) {
+      wb.style.setProperty("--p", (p * 100).toFixed(1) + "%");
+      var n = Math.round(p * barEls.length); if (n === lastN) return; lastN = n;
+      for (var i = 0; i < barEls.length; i++) barEls[i].classList.toggle("pl", i < n);
+    }
     function attach_(r) {
       m.localUrl = r.url; au = new Audio(); au.preload = "auto"; au.src = r.url;
-      au.addEventListener("timeupdate", function () { var d = au.duration && isFinite(au.duration) ? au.duration : (m.dur || 1); var p = Math.min(1, au.currentTime / d); wb.style.setProperty("--p", (p * 100).toFixed(1) + "%"); tm.textContent = dur(au.currentTime); });
-      au.addEventListener("ended", function () { ui(false); wb.style.setProperty("--p", "0%"); tm.textContent = dur(m.dur); });
+      au.addEventListener("timeupdate", function () { var d = au.duration && isFinite(au.duration) ? au.duration : (m.dur || 1); var p = Math.min(1, au.currentTime / d); setProg(p); tm.textContent = dur(au.currentTime); });
+      au.addEventListener("ended", function () { ui(false); setProg(0); tm.textContent = dur(m.dur); root_.classList.add("heard"); });
       au.addEventListener("pause", function () { ui(false); });
       au.addEventListener("playing", function () { ui(true); });
       au.addEventListener("error", function () { ui(false); au = null; m.localUrl = ""; toast("جهازك مش بيدعم تشغيل الرسالة دي"); });
@@ -426,7 +435,7 @@
       if (loading) { want = !want; btn.classList.toggle("want", want); return; }      // لسه بيتحمّل: الضغطات الزيادة متلغيش التشغيل
       want = true; load().then(function (a) { if (a && want) { want = false; playNow(a); } });
     };
-    wave.onclick = function (ev) { ev.stopPropagation(); ensure().then(function (a) { if (!a) return; var r = wave.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.right - ev.clientX) / r.width)); var d = a.duration && isFinite(a.duration) ? a.duration : (m.dur || 0); if (d) a.currentTime = d * p; }); };
+    wave.onclick = function (ev) { ev.stopPropagation(); ensure().then(function (a) { if (!a) return; var r = wave.getBoundingClientRect(), p = Math.max(0, Math.min(1, (ev.clientX - r.left - 7) / (r.width - 14))); var d = a.duration && isFinite(a.duration) ? a.duration : (m.dur || 0); if (d) { a.currentTime = d * p; setProg(p); tm.textContent = dur(a.currentTime); } }); };
     spd.onclick = function (ev) { ev.stopPropagation(); rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; spd.textContent = rate === 1 ? "١×" : rate === 1.5 ? "١٫٥×" : "٢×"; if (au) au.playbackRate = rate; };
     if (m.fid || m.localUrl) load().then(function (a) { if (a && want) { want = false; playNow(a); } });         // تحميل مسبق + تجهيز المشغّل
   }
