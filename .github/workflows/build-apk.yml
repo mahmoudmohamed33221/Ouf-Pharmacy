@@ -58,6 +58,26 @@ jobs:
           pip install pillow
           python3 tools/make_android_icons.py android-app/android/app/src/main/res
 
+      - name: Native notification service (لوجو التطبيق الملوّن في الإشعارات)
+        run: |
+          if [ ! -f google-services.json ]; then echo "no firebase: skip"; exit 0; fi
+          A=android-app/android
+          D=$A/app/src/main/java/com/muradpharmacy/app
+          mkdir -p "$D"
+          sed 's/__PKG__/com.muradpharmacy.app/' tools/OufMessagingService.java > "$D/OufMessagingService.java"
+          python3 - "$A/app/src/main/AndroidManifest.xml" "com.muradpharmacy.app" <<'PY'
+          import sys
+          p, pkg = sys.argv[1], sys.argv[2]
+          s = open(p, encoding="utf-8").read()
+          svc = '    <service android:name="%s.OufMessagingService" android:exported="false"><intent-filter android:priority="100"><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>\n' % pkg
+          if "OufMessagingService" not in s:
+              s = s.replace("</application>", svc + "    </application>", 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
+          sed -i '0,/^dependencies {/s##dependencies {\n    implementation "com.google.firebase:firebase-messaging:24.1.0"#' $A/app/build.gradle
+          grep -n "firebase-messaging" $A/app/build.gradle
+          grep -n "OufMessagingService" $A/app/src/main/AndroidManifest.xml
+
       - name: Restore signing key from cache
         id: ks-cache
         uses: actions/cache@v4
