@@ -268,10 +268,17 @@
     w.forEach(function (x) { if (x && o[o.length - 1] !== x) o.push(x); });
     return o.join(" ");
   }
+  function fitName(nm) {
+    var el_ = $('[data-r="name"]'), w = String(nm).split(/\s+/), n = Math.min(w.length, 3);      // أول 3 أسماء بس
+    function put() { el_.textContent = w.slice(0, n).join(" "); }
+    put();
+    var tries = 0;
+    (function fit() { if (!el_.clientWidth) { if (tries++ < 8) setTimeout(fit, 80); return; } while (n > 2 && el_.scrollWidth > el_.clientWidth + 1) { n--; put(); } })();      // لو لسه طويل: أول اسمين
+  }
   function header() {
     var p = peerInfo(S.bon), nm = cleanName(S.name || p.name) || (O.role === "customer" ? "المندوب" : "العميل"), ph = S.phone || p.phone || "";
     var lbl = O.role === "customer" ? "المندوب" : "العميل";
-    $('[data-r="role"]').textContent = lbl; $('[data-r="name"]').textContent = nm;
+    $('[data-r="role"]').textContent = lbl; fitName(nm);
     var av = $('[data-r="av"]'); av.innerHTML = O.role === "customer" ? ic("bike") : ic("user");
     var call = $('[data-r="call"]'); if (ph) { call.href = "tel:" + ph; call.hidden = false; } else call.hidden = true;
     subline();
@@ -284,7 +291,7 @@
     else if (S.online) { t = "متصل الآن"; cls = "on"; }
     else if (S.seen) t = "آخر ظهور " + ago(S.seen);
     var s = $('[data-r="sub"]'); s.className = cls;
-    s.innerHTML = '<span class="bn">#' + esc(String(S.bon)) + "</span>" + (t ? '<span class="sp">·</span><span class="st">' + esc(t) + "</span>" : "");
+    s.innerHTML = '<span class="bn">#' + esc(String(S.bon)) + "</span>" + (t ? '<span class="st">' + esc(t) + "</span>" : "");
   }
 
   // ---------- عناصر الرسايل ----------
@@ -317,8 +324,8 @@
       b.classList.add("hasau");
       var sv = '<div class="slot"><span class="sv">' + ic(m.from === "rider" ? "bike" : "user") + '<i class="mb">' + ic("mic") + '</i></span><button class="as" title="السرعة">١×</button></div>';
       var pl = '<button class="ap" aria-label="تشغيل">' + ic("play") + '</button>';
-      var am = '<div class="am"><div class="aw" dir="ltr"><div class="wb">' + bars(m.pk, 36) + '</div></div><div class="ar" dir="ltr"><span class="ad">' + dur(m.dur) + '</span></div></div>';
-      b.innerHTML = '<div class="au">' + (mine ? sv + pl + am : pl + am + sv) + "</div>" + metaHtml(m, mine);
+      var am = '<div class="am"><div class="aw"><div class="wb">' + bars(m.pk, 44) + '</div></div><div class="ar">' + metaHtml(m, mine) + '<span class="ad">' + dur(m.dur) + '</span></div></div>';
+      b.innerHTML = '<div class="au">' + (mine ? am + pl + sv : sv + am + pl) + "</div>";
     } else {
       b.innerHTML = '<div class="tx">' + linkify(m.text) + "</div>" + metaHtml(m, mine);
     }
