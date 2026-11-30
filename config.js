@@ -22,7 +22,7 @@ window.APP_CONFIG = {
   CUSTOMERS_URL: "https://script.google.com/macros/s/AKfycbzKUo02n5ZGecAj6YQJ1FLGi9FmP-vuM-96zEFIgiR_xYXYrMBvuuf9GFKrXEdl8Mo/exec",
 
   // رابط سكربت الطلبات ومشترياتي (مشروع Apps Script اسمه اوردارس) - شوف backend/orders.gs
-  ORDERS_URL: "https://script.google.com/macros/s/AKfycbzd6xuteFII8bJ64fQvRf85ip1sAVPLsnVAjrxwFxt-afaBQOh_qHJdSS_lK9K33Gc/exec",
+  ORDERS_URL: "https://script.google.com/macros/s/AKfycbwmn9MEm815S_Y_hG5-Aio-OMJ9Hdq87Aiql-J7ZeGmpDhALWIcX82LUlUY_1ApESk/exec",
 
   // رابط سيرفر الذكاء الاصطناعي لقراءة الروشتات (اختياري) - شوف README قسم 8
   RECOGNIZE_URL: "",
