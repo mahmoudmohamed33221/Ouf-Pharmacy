@@ -36,7 +36,7 @@ html:not([data-theme="dark"]) .cht.r-rider{--out:#d7f7e1;--outtx:#08301c;--acc:#
 .cht .cm.them{justify-content:flex-start}      /* واللي بيوصلني على اليمين */
 .cht .cm.anim{animation:chIn .18s ease-out}
 @keyframes chIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
-.cht .b{position:relative;max-width:min(80%,420px);padding:6px 10px 6px;border-radius:14px;box-shadow:var(--shadow);word-wrap:break-word;overflow-wrap:anywhere}
+.cht .b{position:relative;max-width:min(80%,420px);padding:6px 10px 9px;border-radius:14px;box-shadow:var(--shadow);word-wrap:break-word;overflow-wrap:anywhere}
 .cht .me .b{background:var(--out);color:var(--outtx)}
 .cht .them .b{background:var(--in);color:var(--intx)}
 .cht .me.first .b{border-top-left-radius:4px}
@@ -44,7 +44,7 @@ html:not([data-theme="dark"]) .cht.r-rider{--out:#d7f7e1;--outtx:#08301c;--acc:#
 .cht .tx{line-height:1.55;white-space:normal;padding-inline-end:0}
 .cht .tx::after{content:"";display:inline-block;width:50px}
 .cht .them .tx::after{width:44px}
-.cht .mt{position:absolute;bottom:2px;left:5px;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;font-size:9.5px;line-height:1;opacity:.75;direction:ltr}
+.cht .mt{position:absolute;bottom:4px;left:4px;display:flex;flex-direction:row-reverse;align-items:center;gap:2px;font-size:9.5px;line-height:1;opacity:.75;direction:ltr}
 .cht .mt time{direction:rtl}
 .cht .tkw{display:inline-flex;width:17px;height:13px}
 .cht .tk{width:100%;height:100%;stroke-width:1.9}
@@ -206,7 +206,7 @@ html:not([data-theme="dark"]) .cht .cm.me .ar{color:rgba(0,0,0,.55)}
 .cht-banner .bt span{display:block;font-size:13px;color:#c9c9cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cht-banner .bx{color:var(--acc)}
 /* زرار الشات + شارة غير المقروء (بتتحط في التطبيقين) */
-.cbd{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;border-radius:10px;padding:0 5px;background:#ef4444;color:#fff;font:800 11px/19px "Cairo",sans-serif;font-style:normal;text-align:center;border:2px solid var(--wh,var(--card,#181b21));box-sizing:content-box;animation:chBd .35s}
+.cbd{position:absolute;top:-9px;inset-inline-end:-9px;min-width:15px;height:15px;border-radius:8px;padding:0 3px;background:#ef4444;color:#fff;font:800 9.5px/15px "Cairo",sans-serif;font-style:normal;text-align:center;border:1.5px solid var(--wh,var(--card,#181b21));box-sizing:content-box;animation:chBd .35s}
 .cbd[hidden]{display:none}
 @keyframes chBd{0%{transform:scale(.3)}60%{transform:scale(1.25)}}
 
