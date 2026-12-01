@@ -37,7 +37,7 @@ const thumb = p => `<span class="th">${svg(iconFor(p.cat))}${p.img?`<img loading
 const fillIcons = () => document.querySelectorAll("[data-ic]").forEach(e=>{ e.innerHTML = svg(e.dataset.ic); });
 
 // ====== المنتجات: بتتحمل من data/products.json أو من Google Sheet ======
-let PRODUCTS = [], BY = {}, CATIMG = {}, CATCOUNT = {};
+let PRODUCTS = [], BY = {}, CATIMG = {}, CATICON = {}, CATCOUNT = {};
 const P = id => BY[id];
 // سعر العرض: السعر الجديد أخضر بنفس خط السعر، والسعر الأصلي أصغر ورصاصي ومشطوب
 const priceNow = p => p.op ? `<span class="pnow">${fmt(p.op)}</span><s class="pold">${fmt(p.price)}</s>` : fmt(p.price);
@@ -127,7 +127,7 @@ function normProduct(r,i){
   const k = sh>0 ? Math.max(1,Math.floor(sh)) : 1;
   const stock = Math.max(0,Math.floor(/^\s*\d+([.,]\d+)?\s*$/.test(toAscii(r.stock)) ? num(r.stock) : 0));   // فاضي/كلام = غير متوفر
   const out = { id:String(r.id||("p"+(i+1))).trim(), name, cat:String(r.cat||"").replace(/\s+/g," ").trim(), offer:offerOf(r.offer)||(bx!=null?(()=>{ const m=Math.max(1,Math.floor(num(r.min))||1), mm=m.toLocaleString("ar-EG"), nn=bxn.toLocaleString("ar-EG"); return bx===0?mm+"+"+nn+" هدية":bx===50?mm+"+"+nn+" بنص السعر":mm+"+"+nn+" بخصم "+(100-bx)+"٪"; })():(dv>0?"عرض خاص":"")), bx, bxn, disc:dv, discPct:dpct, min:Math.max(1,Math.floor(num(r.min))||1), inc:Math.max(0,Math.floor(num(r.inc))||0), price:num(r.price), strips:k, stripPrice:num(r.strip_price),
-    img:driveImg(r.image), alts:driveAlts(r.image), catImg:driveImg(r.catimg), catAlts:driveAlts(r.catimg),
+    img:driveImg(r.image), alts:driveAlts(r.image), catImg:driveImg(r.catimg), catAlts:driveAlts(r.catimg), catIcon:driveImg(r.caticon), catIconAlts:driveAlts(r.caticon),
     offerImg:driveImg(r.offerimg).replace("sz=w500","sz=w1200"), offerAlts:driveAlts(r.offerimg).map(u=>u.replace("=w500","=w1200")), alias:String(r.alias||"").trim(), type:String(r.type||"").replace(/\s+/g," ").trim(), company:String(r.company||"").replace(/\s+/g," ").trim(), stock, out:stock<=0 };
   // "سعر عرض": سعر ثابت للعلبة (أقل من السعر الأصلي) لفترة محدودة. بيتحوّل لخصم ثابت على كل علبة فالسلة والإجمالي بيحسبوه لوحدهم
   const op = num(r.offerprice);
@@ -163,6 +163,7 @@ function headerKey(x){
   if(/^عدد.*قطع/.test(n)) return "bxn";
   if(/قطعه.*اضاف|اضاف.*قطعه/.test(n)) return "bonus";
   if(/عرض|offer|poster|بوستر/.test(n) && /لينك|رابط|صور|link|image|url|بوستر|poster/.test(n)) return "offerimg";
+  if(/(ايقون|icon)/.test(n) && /قسم|تصنيف|فئه|مجموع|category|group/.test(n)) return "caticon";   // "ايقونة القسم": صورة صغيرة للقسم في الرئيسية
   if(/قسم|تصنيف|فئه|مجموع|category|group/.test(n)) return /لينك|رابط|صور|link|image|url/.test(n) ? "catimg" : "cat";
   if(/سعر/.test(n)) return /شريط|شرايط|شرائط|strip/.test(n) ? "strip_price" : "price";
   if(/^(شرايط|شرائط|عدد الشرايط|عدد الشرائط)$/.test(n)) return "sh";
@@ -286,6 +287,7 @@ async function syncProducts(force, cacheOnly){
     const seen = {}, any = PRODUCTS.some(p=>p.cat);
     PRODUCTS.forEach(p=>{ if(!p.cat) p.cat = any ? "أخرى" : "أدوية"; const k = norm(p.cat); p.cat = seen[k] || (seen[k] = p.cat); });
     CATIMG = {}; PRODUCTS.forEach(p=>{ if(p.catImg && !CATIMG[p.cat]) CATIMG[p.cat] = {src:p.catImg, alts:p.catAlts}; });
+    CATICON = {}; PRODUCTS.forEach(p=>{ if(p.catIcon && !CATICON[p.cat]) CATICON[p.cat] = {src:p.catIcon, alts:p.catIconAlts}; });
     BY = Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
     // نص البحث متجهز مسبقًا (بدل ما يتحسب لـ ١٠٠٠٠ منتج مع كل حرف)
     PRODUCTS.forEach(p=>{ p._hc = norm(p.name+" "+p.alias+" "+p.type+" "+p.company); p._h = norm(p.cat)+" "+p._hc; });
@@ -915,15 +917,20 @@ function productView(id){
   // صورة العرض تظهر لو: فتحنا من العروض المتحركة، أو العميل حقق شرط العرض (الحد الأدنى من العلب)
   const showPoster = !!(p.offerImg && hasOff(p) && p.offerOn && (pvFromOffer || boxes>=p.min));
   const dis = p.out?"disabled":"";
-  $("sheet").innerHTML = `<h2><span class="ttl">${escN(p.name)}</span> <button class="x" data-a="close" aria-label="إغلاق">✕</button></h2>
+  const sub = [p.type, p.company?coName(p.company):""].filter(Boolean).join(" - ");
+  $("sheet").innerHTML = `<div class="pv-top"><button class="pv-back" data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>تفاصيل المنتج</b><img class="pv-logo" src="assets/hd-logo.png" alt=""></div>
+    <div class="pv-body">
     <div class="pimg big${showPoster?" poster":""}">${thumb(showPoster ? {...p, img:p.offerImg, alts:p.offerAlts} : p)}${offerTag(p)}</div>
-    ${metaHTML(p,true)}
-    <div class="pp big"><small class="pl">${isS?"سعر الشريط الواحد":"سعر العبوة الواحدة"}</small><span class="pv">${isS?fmt(stripPrice(p)):priceNow(p)}</span></div>
+    <h1 class="pv-name">${escN(p.name)}</h1>
+    ${sub?`<div class="pv-sub">${esc(sub)}</div>`:""}
+    <div class="pv-price"><span class="pv-old">${p.op&&!isS?fmt(p.price):""}</span><span class="pv-now">${isS?fmt(stripPrice(p)):(p.op?fmt(p.op):fmt(p.price))}</span></div>
+    <div class="pv-unit">${isS?"سعر الشريط الواحد":"سعر العبوة الواحدة"}</div>
     ${inCart?`<div class="inc">في فاتورتك: ${ar(inCart)} ${boxWord(inCart)}</div>`:""}
     ${ofr}
-    <div class="prow"><div class="qty"><button data-pv="inc" ${dis}>+</button><input class="qin" data-pv="inp" inputmode="numeric" value="${pk.n}" ${dis}><button data-pv="dec" ${dis}>−</button></div>
-      ${k>1?`<div class="seg sm"><button data-pv="ub" class="${isS?"":"on"}">علبة</button><button data-pv="us" class="${isS?"on":""}">شريط</button></div>`:""}</div>
-    <button class="go" data-pv="add" ${dis}>${p.out?"غير متوفر":"أضف للفاتورة · "+fmt(line)}</button>`;
+    <div class="prow"><b class="pv-ql">الكمية المطلوبة</b><div class="qty"><button data-pv="inc" ${dis} aria-label="زيادة">+</button><input class="qin" data-pv="inp" inputmode="numeric" value="${pk.n}" ${dis}><button data-pv="dec" ${dis} aria-label="نقص">−</button></div></div>
+    ${k>1?`<div class="seg sm pv-seg"><button data-pv="ub" class="${isS?"":"on"}">علبة</button><button data-pv="us" class="${isS?"on":""}">شريط</button></div>`:""}
+    </div>
+    <div class="pv-bar"><button class="go pv-add" data-pv="add" ${dis}>${p.out?"غير متوفر":`<span>أضف للفاتورة</span><b>${fmt(line)}</b>`}</button></div>`;
 }
 function pvAct(a,val,n){
   const p = P(pvId), pk = getPick(pvId); if(!p) return;
@@ -963,19 +970,21 @@ const moreBtn = n => `<button class="go" id="catMore" style="display:block;margi
 function catSearch(){
   const t = norm($("cq").value).split(/\s+/).filter(Boolean);
   catList = PRODUCTS.filter(p=>p.cat===curCat && t.every(w=>p._hc.includes(w) || phon(p,w)));
+  if(window.catPost) catList = window.catPost(catList);   // ترتيب/تصفية (home2.js)
   catShown = Math.min(CAT_PAGE, catList.length);
   $("ccount").textContent = catList.length ? catList.length.toLocaleString("ar-EG")+" منتج" : "";
-  $("cres").innerHTML = catList.length ? catList.slice(0,catShown).map(rowHTML).join("") + (catShown<catList.length ? moreBtn(catList.length-catShown) : "")
+  $("cres").innerHTML = catList.length ? catList.slice(0,catShown).map(window.catRow||rowHTML).join("") + (catShown<catList.length ? moreBtn(catList.length-catShown) : "")
     : `<div class="empty"><b>${svg("search")}</b>${t.length?`مفيش نتيجة لـ "${esc($("cq").value)}" في ${esc(curCat)}`:"مفيش منتجات في القسم ده"}</div>`;
 }
 $("cres").addEventListener("click", e=>{
   const b = e.target.closest("#catMore"); if(!b) return;
   const next = catList.slice(catShown, catShown+CAT_PAGE); catShown += next.length; b.remove();
-  $("cres").insertAdjacentHTML("beforeend", next.map(rowHTML).join("") + (catShown<catList.length ? moreBtn(catList.length-catShown) : ""));
+  $("cres").insertAdjacentHTML("beforeend", next.map(window.catRow||rowHTML).join("") + (catShown<catList.length ? moreBtn(catList.length-catShown) : ""));
 });
 function openCat(c){
   curCat = c; $("ctitle").textContent = c; $("cq").value = "";
   show("cat"); catSearch();
+  if(window.catOpened) window.catOpened(c);
 }
 $("cq").addEventListener("input", debounce(catSearch,150));
 $("cback").onclick = ()=>show("home");
