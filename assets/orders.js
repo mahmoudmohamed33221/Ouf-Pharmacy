@@ -155,7 +155,7 @@
     var st = stOf(o), eta = "";
     if (st === "delivering" && o.custEta) eta = '<div class="od-eta">' + I.clock + "الوصول إليك خلال <b>" + esc(o.custEta) + "</b></div>";
     else if ((st === "accepted" || st === "preparing") && o.shopEta) eta = '<div class="od-eta">' + I.clock + "الطيار يصل للصيدلية خلال <b>" + esc(o.shopEta) + "</b></div>";
-    var pilot = o.pilotName ? '<div class="od-pilot"><span class="pi">' + I.bike + "</span><div><small>الطيار</small><b>" + esc(o.pilotName) + "</b></div>" +
+    var pilot = (o.pilotName || o.pilotPhone) ? '<div class="od-pilot"><span class="pi">' + I.bike + "</span><div><small>الطيار</small><b>" + esc(o.pilotName || "طيار الصيدلية") + "</b></div>" +
       (o.bon ? '<button type="button" class="pchat" data-chat="' + o.bon + '" aria-label="محادثة مع الطيار">' + I.chat + (window.Chat ? Chat.badge(o.bon) : "") + "</button>" : "") +
       (tel(o.pilotPhone) ? '<a class="pcall" href="tel:' + tel(o.pilotPhone) + '" aria-label="اتصال بالطيار">' + I.phone + "</a>" : "") + "</div>" : "";
     var arr = st === "arrived" ? '<div class="od-arr">' + I.bike + "تم وصول المندوب إلى موقعك</div>" : "";
