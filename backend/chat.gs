@@ -261,6 +261,7 @@ function chatMsgOut_(v) {
     kind: kindAr === "صورة" ? "image" : kindAr === "صوت" ? "audio" : kindAr === "نظام" ? "sys" : "text", text: String(v[CM.TEXT - 1] || ""), ts: Number(v[CM.TS - 1]) || 0, cli: String(v[CM.CLI - 1] || "") };
   var fid = String(v[CM.FID - 1] || "");
   if (fid) { m.fid = fid; m.mime = meta.mime || ""; m.w = meta.w || 0; m.h = meta.h || 0; m.dur = meta.dur || 0; if (meta.pk) m.pk = meta.pk; }
+  if (meta.rp) m.rp = meta.rp;
   return m;
 }
 
@@ -388,6 +389,11 @@ function chatSend_(d) {
     if (kind === "audio" && Object.prototype.toString.call(d.pk) === "[object Array]") meta.pk = d.pk.slice(0, 64).map(function (x) { return Math.max(0, Math.min(100, Math.round(Number(x) || 0))); });
   }
 
+  // رد على رسالة (اقتباس): بنخزّنه جوه "بيانات إضافية" مع الرسالة
+  if (d.rp && typeof d.rp === "object") {
+    var rpf = String(d.rp.f) === "rider" ? "rider" : "customer", rpk = ["text", "image", "audio"].indexOf(String(d.rp.k)) >= 0 ? String(d.rp.k) : "text", rpid = Number(d.rp.id) || 0;
+    if (rpid > 0) { meta = meta || {}; meta.rp = { id: rpid, f: rpf, k: rpk, t: txt_(d.rp.t, 90) }; }
+  }
   var res = withLock_(function () {
     var st = chatState_(bon, true);
     if (!st) { st = { row: 0, bon: bon, cid: ctx.info.cid || ctx.cid, cname: ctx.info.cname, cphone: ctx.info.cphone, rname: ctx.info.rname, rphone: ctx.info.rphone, lastId: 0, lastFrom: "", lastTxt: "", lastTs: 0, cRead: 0, rRead: 0, cUnr: 0, rUnr: 0, first: 0 }; }
@@ -398,6 +404,7 @@ function chatSend_(d) {
   var st2 = res.st, w = res.w;
   chatTouch_(bon, role, true, "stop");
   var msg = { id: w.id, from: role, kind: kind, text: text, ts: w.ts, cli: cli };
+  if (meta && meta.rp) msg.rp = meta.rp;
   if (fid) { msg.fid = fid; msg.mime = meta.mime; msg.w = meta.w; msg.h = meta.h; msg.dur = meta.dur; if (meta.pk) msg.pk = meta.pk; }
   try { chatNotify_(role === "rider" ? "customer" : "rider", st2, ctx.info); } catch (e) { nlog_("شات", "chat_" + bon, "إرسال إشعار", "❌ " + e); }
   return { ok: true, msg: msg };
