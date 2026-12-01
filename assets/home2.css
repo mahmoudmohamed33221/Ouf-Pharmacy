@@ -1,0 +1,83 @@
+/* ===== واجهة صيدلية عوف الجديدة (طبقة فوق الموجود) ===== */
+:root{--rd:#E30613;--rd2:#ff3b45;--card:#17171a;--card2:#1e1e22;--line:#2a2a30}
+html:not([data-theme="dark"]){--card:#fff;--card2:#fafafa;--line:#ececec}
+
+/* ---- الهيدر (مطابق للتصميم: كل القياسات مبنية على عرض ١٠٢٤ والإحداثيات نسبية) ---- */
+header.hd2{position:sticky;top:0;z-index:20;background:#050505;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);overflow:hidden;direction:ltr}
+header.hd2::after{display:none}
+.hd-box{--u:calc(100vw/1024);position:relative;width:100%;height:calc(var(--u)*210);max-width:100vw;
+  background:radial-gradient(60% 120% at 50% 40%,#101010 0%,#050505 100%)}
+.hd-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hd-box>*:not(svg){position:absolute}
+.hd-logo{left:calc(var(--u)*67);top:calc(var(--u)*15);width:calc(var(--u)*176);height:calc(var(--u)*176);border-radius:50%;
+  border:calc(var(--u)*8) solid #E30613;background:#000;box-shadow:0 0 calc(var(--u)*26) rgba(227,6,19,.45);overflow:hidden}
+header.hd2 img.logo{width:100%;height:100%;border-radius:50%;object-fit:cover;border:0;box-shadow:none;background:#000;transform:scale(1.04)}
+.hd-t{left:calc(var(--u)*270);width:calc(var(--u)*415);top:calc(var(--u)*24);text-align:center;direction:rtl;color:#fff;font-weight:800;font-size:calc(var(--u)*72);line-height:1.15;white-space:nowrap}
+.hd-en{left:calc(var(--u)*320);width:calc(var(--u)*325);top:calc(var(--u)*118);text-align:center;direction:ltr;color:#E30613;font-weight:800;font-size:calc(var(--u)*37);letter-spacing:.07em;line-height:1.1;white-space:nowrap}
+.hd-b{width:calc(var(--u)*108);height:calc(var(--u)*108);top:calc(var(--u)*41);background:none;border:0;padding:0;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hd-b:active{opacity:.6}
+.hd-bell{left:calc(var(--u)*784)}
+.hd-cart{left:calc(var(--u)*894)}
+.hd-b svg{width:calc(var(--u)*64);height:calc(var(--u)*64);fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hd-cart svg{width:calc(var(--u)*72);height:calc(var(--u)*72)}
+.hd-n{min-width:calc(var(--u)*42);height:calc(var(--u)*42);padding:0 calc(var(--u)*7);border-radius:calc(var(--u)*21);background:#E30613;color:#fff;font-style:normal;font-weight:800;font-size:calc(var(--u)*26);line-height:calc(var(--u)*42);text-align:center;top:calc(var(--u)*24);pointer-events:none;direction:ltr}
+.hd-n[hidden]{display:none}
+.hd-nbell{left:calc(var(--u)*841)}
+.hd-ncart{left:calc(var(--u)*957)}
+#openCart{display:none!important}
+
+/* ---- البحث ---- */
+.hsearch{display:flex;align-items:center;gap:10px;width:100%;margin:16px 0 4px;padding:0 16px;height:50px;border-radius:26px;
+  background:var(--card);border:1.5px solid var(--line);color:var(--gr);cursor:text;text-align:right;font-size:.95rem;font-weight:600;box-shadow:0 3px 14px rgba(0,0,0,.18)}
+.hsearch span{flex:1}
+.hsearch svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--rd);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hsearch svg.hcam{stroke:#8d8d93}
+.hsearch:active{border-color:var(--rd)}
+
+/* ---- عناوين الأقسام ---- */
+.sec{border:0;padding:0;margin:20px 2px 12px;justify-content:flex-start;gap:10px;position:relative}
+.sec::before{content:"";width:4px;height:22px;border-radius:3px;background:linear-gradient(180deg,#ff5a5f,#E30613)}
+.sec h2{font-size:1.15rem;font-weight:800}
+.sec h2::after{display:none!important}
+.sec.sec-center{justify-content:flex-start;text-align:right;margin:18px 2px 12px}
+
+/* ---- العروض ---- */
+.offers{margin-inline:-16px}
+.slide{border:1.5px solid rgba(227,6,19,.85);border-radius:22px;box-shadow:0 8px 24px rgba(227,6,19,.18)}
+.dots{margin-top:12px;gap:7px}
+.dots i{width:7px;height:7px;background:#3a3a40}
+.dots i.on{width:22px;background:var(--rd);transform:none;border-radius:4px}
+
+/* ---- الأقسام ---- */
+.cats{gap:14px;margin-bottom:24px}
+.c{background:var(--card)!important;border:1.5px solid var(--rd)!important;border-radius:20px!important;box-shadow:0 6px 18px rgba(0,0,0,.25),0 0 0 1px rgba(227,6,19,.08)!important}
+.c:active{transform:scale(.97)}
+.c .pic,html[data-theme="dark"] .c .pic{height:112px!important;border-radius:0;background:linear-gradient(160deg,#2a0f12,#16161a)!important}
+html:not([data-theme="dark"]) .c .pic{background:linear-gradient(160deg,#fff1f1,#ffe3e3)!important}
+.c .pic svg{width:46px;height:46px;stroke:var(--rd)}
+.c b{min-height:2.6em;font-size:.98rem;padding:8px 6px 0}
+.c small{padding-bottom:10px;font-size:.78rem}
+
+/* ---- الناف بار ---- */
+.nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:26px!important;border:1.5px solid var(--line)!important;
+  background:var(--card)!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important;padding-bottom:0}
+.nav button{height:60px;font-size:.7rem;font-weight:700;color:#8d8d93;position:relative}
+.nav button.on{color:#fff!important}
+html:not([data-theme="dark"]) .nav button.on{color:var(--rd)!important}
+.nav button.on svg{stroke:var(--rd);transform:translateY(-1px) scale(1.1)}
+.nav .ind{bottom:0}
+.nav .ind::after{width:30px;height:4px;border-radius:4px 4px 0 0;background:var(--rd);box-shadow:0 0 12px rgba(227,6,19,.8)}
+body{padding-bottom:calc(var(--nav) + 40px + env(safe-area-inset-bottom,0px))}
+.bar{bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom,0px))}
+
+/* ---- باقي الصفحات: نفس الهوية ---- */
+.view .search input{height:50px;border-radius:26px;border:1.5px solid var(--line)}
+.view .search input:focus{border-color:var(--rd)}
+.panel{border-radius:20px;border:1.5px solid var(--line);background:var(--card)}
+html[data-theme="dark"] .panel{background:var(--card)}
+.tabs button{border-radius:22px}
+.card{border-radius:20px;border:1.5px solid var(--line)}
+.card.sel{border-color:var(--rd)}
+.chead h2{font-weight:800}
+.go{border-radius:16px;box-shadow:0 6px 18px rgba(227,6,19,.35)}
+.seg button.on{box-shadow:0 3px 10px rgba(227,6,19,.4)}
