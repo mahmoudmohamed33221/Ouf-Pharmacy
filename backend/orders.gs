@@ -1465,7 +1465,15 @@ function fcmBody_(token, title, body, tag, data, image, channel) {
   var m = { token: token, notification: { title: title, body: body }, data: dd,
     android: { priority: "HIGH", ttl: "300s", notification: { channelId: channel || FCM_CHANNEL, sound: "default", defaultSound: true, defaultVibrateTimings: true, notificationPriority: "PRIORITY_MAX", visibility: "PUBLIC", tag: tag || "" } },
     webpush: { headers: { Urgency: "high", TTL: "300" }, notification: { tag: tag || "", requireInteraction: true } } };
-  if (/^https:\/\//.test(image || "")) { m.notification.image = image; m.webpush.notification.image = image; }   // صورة كبيرة في الإشعار (بتظهر لما يتفرد)
+  // وضع data: التطبيق نفسه بيبني الإشعار (لوجو ملوّن كبير). يتفعّل بس لما تضيف Script property اسمها PUSH_MODE = data
+  // (بعد ما تحدّث تطبيق العميل والمندوب الاتنين). الأجهزة القديمة مش هتشوف إشعارات في الوضع ده.
+  if (PropertiesService.getScriptProperties().getProperty("PUSH_MODE") === "data") {
+    dd.oufn = "1"; dd.t = String(title || ""); dd.b = String(body || ""); dd.tag = String(tag || ""); dd.ch = String(channel || FCM_CHANNEL);
+    delete m.notification; m.android = { priority: "HIGH", ttl: "300s" };
+    m.webpush.notification.title = String(title || ""); m.webpush.notification.body = String(body || "");
+    m.data = dd;
+  }
+  if (/^https:\/\//.test(image || "")) { if (m.notification) m.notification.image = image; m.webpush.notification.image = image; }   // صورة كبيرة في الإشعار (بتظهر لما يتفرد)
   if (/^https:\/\//.test(web)) { m.webpush.fcm_options = { link: web }; m.webpush.notification.icon = web.replace(/\/?$/, "/") + "assets/icons/icon-192.png"; }
   return { message: m };
 }
