@@ -4,7 +4,7 @@ const BUILD = "__BUILD__";
 const CACHE = "ouf-pharmacy-" + BUILD;
 const IMG_CACHE = "ouf-img-v1";
 const SHELL = ["./", "index.html", "config.js", "assets/style.css", "assets/app.js", "assets/logo.png", "assets/logo-dark.png",
-  "assets/intro.css", "assets/intro.js", "assets/intro-logo.png", "assets/intro-logo-dark.png", "assets/extras.css", "assets/footer.js", "assets/backnav.js", "assets/register.css", "assets/register.js", "assets/guard.js", "assets/orders.js", "assets/orders.css", "assets/chat.js", "assets/chat.css",
+  "assets/intro.css", "assets/intro.js", "assets/intro-logo.png", "assets/intro-logo-dark.png", "assets/extras.css", "assets/footer.js", "assets/backnav.js", "assets/register.css", "assets/register.js", "assets/guard.js", "assets/orders.js", "assets/orders.css", "assets/chat.js", "assets/chat.css", "assets/home2.css", "assets/home2.js",
   "manifest.webmanifest", "assets/icons/icon-192.png", "assets/icons/icon-512.png"];
 
 self.addEventListener("install", e => {
