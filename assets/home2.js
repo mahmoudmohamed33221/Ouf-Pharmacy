@@ -11,8 +11,9 @@
   var cart = $("hdCart"), bell = $("hdBell"), srch = $("hdSearch");
   if(cart) cart.addEventListener("click", function(){ var c = $("openCart"); if(c) c.click(); });
   function go(v){ var b = document.querySelector('#nav button[data-v="'+v+'"]'); if(b) b.click(); }
-  if(bell) bell.addEventListener("click", function(){ go("orders"); });
-  if(srch) srch.addEventListener("click", function(){ go("search"); setTimeout(function(){ var q = $("q"); if(q) q.focus(); }, 120); });
+  function closeSheet(){ var ov = $("ov"); if(ov) ov.classList.remove("show"); }
+  if(bell) bell.addEventListener("click", function(){ closeSheet(); go("orders"); });
+  if(srch) srch.addEventListener("click", function(){ closeSheet(); go("search"); setTimeout(function(){ var q = $("q"); if(q) q.focus(); }, 120); });
 })();
 
 // ===== الأقسام في الرئيسية (٣ في الصف) + صفحة القسم + شكل المنتجات =====
@@ -74,8 +75,7 @@
   function initCat(){
     var head = document.querySelector("#v-cat .chead"), cb = $("cback"); if(!head || !cb) return;
     cb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; cb.setAttribute("aria-label", "رجوع");
-    var lg = document.createElement("img"); lg.className = "pv-logo"; lg.src = "assets/hd-logo.png"; lg.alt = ""; head.appendChild(lg);
-    var ban = document.createElement("div"); ban.id = "cban"; ban.className = "cv-ban"; head.parentNode.insertBefore(ban, head.nextSibling);
+        var ban = document.createElement("div"); ban.id = "cban"; ban.className = "cv-ban"; head.parentNode.insertBefore(ban, head.nextSibling);
     var tools = document.createElement("div"); tools.className = "cv-tools";
     tools.innerHTML = '<label class="cv-sort"><span>ترتيب حسب</span><select id="cvSort"><option value="">الافتراضي</option><option value="lo">الأقل سعراً</option><option value="hi">الأعلى سعراً</option><option value="az">الاسم (أ - ي)</option><option value="of">العروض أولاً</option></select></label><button type="button" class="cv-chip" id="cvOff">عروض</button><button type="button" class="cv-chip" id="cvIn">متوفر</button>';
     var srch = document.querySelector("#v-cat .search"); head.parentNode.insertBefore(tools, srch);
