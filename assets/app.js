@@ -918,7 +918,7 @@ function productView(id){
   const showPoster = !!(p.offerImg && hasOff(p) && p.offerOn && (pvFromOffer || boxes>=p.min));
   const dis = p.out?"disabled":"";
   const sub = [p.type, p.company?coName(p.company):""].filter(Boolean).join(" - ");
-  $("sheet").innerHTML = `<div class="pv-top"><button class="pv-back" data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>تفاصيل المنتج</b><img class="pv-logo" src="assets/hd-logo.png" alt=""></div>
+  $("sheet").innerHTML = `<div class="pv-top"><button class="pv-back" data-a="close" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(p.cat)}</b></div>
     <div class="pv-body">
     <div class="pimg big${showPoster?" poster":""}">${thumb(showPoster ? {...p, img:p.offerImg, alts:p.offerAlts} : p)}${offerTag(p)}</div>
     <h1 class="pv-name">${escN(p.name)}</h1>
