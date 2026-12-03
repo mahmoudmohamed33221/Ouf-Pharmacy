@@ -199,7 +199,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden && flashPend) setTimeout(flashNow, 350); });
   function badge() {
     var n = list.filter(function (o) { return !isDone(o); }).length, b = $("odBadge");
-    if (b) { b.textContent = n.toLocaleString("ar-EG"); b.hidden = !n; }
+    if (b) { b.textContent = String(n); b.hidden = !n; }
     if (n && !pollT) pollT = setInterval(function () { if (!document.hidden) sync(); }, 5000);
     if (!n && pollT) { clearInterval(pollT); pollT = null; }
   }
