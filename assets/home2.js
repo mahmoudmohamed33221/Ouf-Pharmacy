@@ -65,6 +65,7 @@
     });
   }
   window.catOpened = function(c){
+    var tl = document.querySelector(".cv-tools"); if(tl) tl.classList.remove("hide");
     ts.sort = ""; ts.off = false; ts.inn = false;
     var s = $("cvSort"); if(s) s.value = ""; var a = $("cvOff"), b = $("cvIn"); if(a) a.classList.remove("on"); if(b) b.classList.remove("on");
     var im = (typeof CATIMG !== "undefined" && CATIMG[c]) ? CATIMG[c] : null, n = (typeof CATCOUNT !== "undefined" && CATCOUNT[c]) || 0;
@@ -78,7 +79,18 @@
         var ban = document.createElement("div"); ban.id = "cban"; ban.className = "cv-ban"; head.parentNode.insertBefore(ban, head.nextSibling);
     var tools = document.createElement("div"); tools.className = "cv-tools";
     tools.innerHTML = '<label class="cv-sort"><span>ترتيب حسب</span><select id="cvSort"><option value="">الافتراضي</option><option value="lo">الأقل سعراً</option><option value="hi">الأعلى سعراً</option><option value="az">الاسم (أ - ي)</option><option value="of">العروض أولاً</option></select></label><button type="button" class="cv-chip" id="cvOff">عروض</button><button type="button" class="cv-chip" id="cvIn">متوفر</button>';
-    var srch = document.querySelector("#v-cat .search"); head.parentNode.insertBefore(tools, srch);
+    var srch = document.querySelector("#v-cat .search");
+    head.parentNode.insertBefore(srch, head.nextSibling); srch.parentNode.insertBefore(tools, srch.nextSibling); tools.parentNode.insertBefore(ban, tools.nextSibling);
+    // شريط الترتيب: بيختفي مع النزول وبيرجع على طول مع الطلوع
+    var last = window.pageYOffset || 0, tick = false;
+    window.addEventListener("scroll", function(){
+      if(tick) return; tick = true;
+      requestAnimationFrame(function(){
+        tick = false; var y = window.pageYOffset || 0, v = $("v-cat");
+        if(v && !v.hidden){ var dy = y - last; if(dy > 8 && y > 140) tools.classList.add("hide"); else if(dy < -6 || y < 100) tools.classList.remove("hide"); }
+        last = y;
+      });
+    }, {passive:true});
     $("cvSort").addEventListener("change", function(){ ts.sort = this.value; catSearch(); });
     $("cvOff").addEventListener("click", function(){ ts.off = !ts.off; this.classList.toggle("on", ts.off); catSearch(); });
     $("cvIn").addEventListener("click", function(){ ts.inn = !ts.inn; this.classList.toggle("on", ts.inn); catSearch(); });
