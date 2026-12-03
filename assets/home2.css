@@ -213,3 +213,30 @@ header.hd2{z-index:40}
 /* صورة العرض: تتمدد على المستطيل كله */
 .offer-card .oimg{object-fit:fill!important;background:transparent!important}
 .offer-card:has(.oimg){aspect-ratio:16/9;min-height:0!important;padding:0!important}
+
+/* ===== السكرول: الهيدر + شريط القسم + البحث ثابتين، والباقي بيتحرك ===== */
+html,body{overflow-x:clip!important}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+header.hd2{position:sticky;top:0}
+#v-cat .chead{top:var(--hh);height:46px;box-sizing:border-box;padding:0 16px;z-index:16}
+#v-cat .chead h2{font-size:1.05rem}
+#v-cat .cback{width:34px;height:34px}
+#v-cat .search{position:sticky;top:calc(var(--hh) + 46px);z-index:15;margin:0 -16px;padding:7px 16px;height:58px;box-sizing:border-box;background:var(--bg)}
+#v-cat .search input{height:44px}
+.cv-tools{position:sticky;top:calc(var(--hh) + 46px + 58px);z-index:14;margin:0 -16px;padding:6px 16px 8px;background:var(--bg);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s;will-change:transform}
+.cv-tools.hide{transform:translateY(-115%);opacity:0;pointer-events:none}
+.cv-ban{margin-top:6px}
+.cv-ban.has{aspect-ratio:2.2/1}
+.cv-ban{min-height:96px}
+/* شاشة المنتج: السكرول جواها بس */
+.ov.show #sheet[data-v="product"]{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:has(.ov.show #sheet[data-v="product"]){overflow:hidden!important}
+.pv-co{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:1rem}
+.pv-co b{font-weight:800}
+.pv-colg{width:34px;height:34px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none}
+.pv-colg img{width:100%;height:100%;object-fit:contain}
+.pv-colg svg{width:18px;height:18px;fill:none;stroke:var(--rd);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pv-ty{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--gr);font-weight:600;font-size:.95rem}
+.pv-ty b{color:var(--bk);font-weight:800}
+.pv-tyi{width:28px;height:28px;border-radius:9px;background:rgba(227,6,19,.14);display:grid;place-items:center;flex:none}
+.pv-tyi svg{width:17px;height:17px;fill:none;stroke:var(--rd);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
