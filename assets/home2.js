@@ -22,7 +22,12 @@
   var $ = function(id){ return document.getElementById(id); };
   var root = null, st = {ref:null, ic:null};
   function ok(){ try{ return typeof PRODUCTS !== "undefined" && PRODUCTS.length; }catch(e){ return false; } }
-  function catsOf(){ var seen = {}, out = []; PRODUCTS.forEach(function(p){ if(!seen[p.cat]){ seen[p.cat] = 1; out.push(p.cat); } }); return out; }
+  function catsOf(){
+    var seen = {}, out = [];
+    PRODUCTS.forEach(function(p){ if(!seen[p.cat]){ seen[p.cat] = 1; out.push(p.cat); } });
+    var other = function(c){ return /^(اخر[يى]|أخر[يى]|اخرى|أخرى|متنوع|others?)$/i.test(String(c).replace(/[\u064B-\u0652\s]/g, "").replace(/ة/g, "ه")); };
+    return out.filter(function(c){ return !other(c); }).concat(out.filter(other));   // "أخرى" دايماً آخر حاجة
+  }
   function imgTag(o){ return o ? '<img loading="lazy" src="' + esc(o.src) + '" data-alts="' + esc((o.alts || []).join("|")) + '" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)">' : ""; }
   function tile(c){
     var ic = (typeof CATICON !== "undefined" && CATICON[c]) ? CATICON[c] : null;
