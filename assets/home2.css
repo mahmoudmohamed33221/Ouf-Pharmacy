@@ -240,3 +240,8 @@ html:has(.ov.show #sheet[data-v="product"]){overflow:hidden!important}
 .pv-ty b{color:var(--bk);font-weight:800}
 .pv-tyi{width:28px;height:28px;border-radius:9px;background:rgba(227,6,19,.14);display:grid;place-items:center;flex:none}
 .pv-tyi svg{width:17px;height:17px;fill:none;stroke:var(--rd);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* عدّاد المشتريات في النافبار: رقم عادي واضح */
+.nav .nb{top:5px!important;right:calc(50% - 22px)!important;min-width:19px!important;height:19px!important;padding:0 5px!important;border-radius:10px!important;background:#E30613!important;color:#fff!important;
+  font:700 11px/16px Roboto,Arial,sans-serif!important;letter-spacing:0!important;text-align:center;border:1.5px solid #0a0a0a!important;box-shadow:none!important;font-variant-numeric:normal}
+html:not([data-theme="dark"]) .nav .nb{border-color:#fff!important}
