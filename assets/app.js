@@ -127,7 +127,7 @@ function normProduct(r,i){
   const k = sh>0 ? Math.max(1,Math.floor(sh)) : 1;
   const stock = Math.max(0,Math.floor(/^\s*\d+([.,]\d+)?\s*$/.test(toAscii(r.stock)) ? num(r.stock) : 0));   // فاضي/كلام = غير متوفر
   const out = { id:String(r.id||("p"+(i+1))).trim(), name, cat:String(r.cat||"").replace(/\s+/g," ").trim(), offer:offerOf(r.offer)||(bx!=null?(()=>{ const m=Math.max(1,Math.floor(num(r.min))||1), mm=m.toLocaleString("ar-EG"), nn=bxn.toLocaleString("ar-EG"); return bx===0?mm+"+"+nn+" هدية":bx===50?mm+"+"+nn+" بنص السعر":mm+"+"+nn+" بخصم "+(100-bx)+"٪"; })():(dv>0?"عرض خاص":"")), bx, bxn, disc:dv, discPct:dpct, min:Math.max(1,Math.floor(num(r.min))||1), inc:Math.max(0,Math.floor(num(r.inc))||0), price:num(r.price), strips:k, stripPrice:num(r.strip_price),
-    img:driveImg(r.image), alts:driveAlts(r.image), catImg:driveImg(r.catimg), catAlts:driveAlts(r.catimg), catIcon:driveImg(r.caticon), catIconAlts:driveAlts(r.caticon),
+    img:driveImg(r.image), alts:driveAlts(r.image), catImg:driveImg(r.catimg), catAlts:driveAlts(r.catimg), catIcon:driveImg(r.caticon), catIconAlts:driveAlts(r.caticon), coLogo:driveImg(r.colog), coLogoAlts:driveAlts(r.colog),
     offerImg:driveImg(r.offerimg).replace("sz=w500","sz=w1200"), offerAlts:driveAlts(r.offerimg).map(u=>u.replace("=w500","=w1200")), alias:String(r.alias||"").trim(), type:String(r.type||"").replace(/\s+/g," ").trim(), company:String(r.company||"").replace(/\s+/g," ").trim(), stock, out:stock<=0 };
   // "سعر عرض": سعر ثابت للعلبة (أقل من السعر الأصلي) لفترة محدودة. بيتحوّل لخصم ثابت على كل علبة فالسلة والإجمالي بيحسبوه لوحدهم
   const op = num(r.offerprice);
@@ -163,6 +163,7 @@ function headerKey(x){
   if(/^عدد.*قطع/.test(n)) return "bxn";
   if(/قطعه.*اضاف|اضاف.*قطعه/.test(n)) return "bonus";
   if(/عرض|offer|poster|بوستر/.test(n) && /لينك|رابط|صور|link|image|url|بوستر|poster/.test(n)) return "offerimg";
+  if(/(لوجو|شعار|logo)/.test(n) && /(شرك|company)/.test(n)) return "colog";   // "لوجو الشركة" (اختياري)
   if(/(ايقون|icon)/.test(n) && /قسم|تصنيف|فئه|مجموع|category|group/.test(n)) return "caticon";   // "ايقونة القسم": صورة صغيرة للقسم في الرئيسية
   if(/قسم|تصنيف|فئه|مجموع|category|group/.test(n)) return /لينك|رابط|صور|link|image|url/.test(n) ? "catimg" : "cat";
   if(/سعر/.test(n)) return /شريط|شرايط|شرائط|strip/.test(n) ? "strip_price" : "price";
@@ -898,6 +899,20 @@ function addPick(p,pk){
 }
 // ====== شاشة المنتج (تظهر لما تدوس على الكارت) ======
 let pvId = null;
+// أيقونة نوع المنتج (شراب / لبوس / كبسول / برشام ...) بتتحدد من كلمة في عمود النوع
+function typeIco(t){
+  const n = String(t||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").toLowerCase();
+  const W = d => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+  if(/شراب|محلول|معلق|سائل|syrup|susp|solution/.test(n)) return W('<path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3z"/><path d="M7 13h10"/>');
+  if(/لبوس|supp/.test(n)) return W('<path d="M4 20l6-6"/><path d="M10 14c-1-4 3-9 9-10-1 6-6 10-9 10z"/>');
+  if(/كبسول|caps/.test(n)) return W('<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g>');
+  if(/حقن|امبول|فيال|inj|amp/.test(n)) return W('<path d="M15 4l5 5M13 6l5 5-8 8-5-5zM5 19l-2 2M9 9l2 2"/>');
+  if(/كريم|مرهم|جل|لوشن|cream|gel|oint|lotion/.test(n)) return W('<path d="M7 3h10l-1 4H8z"/><path d="M8 7h8v14H8z"/>');
+  if(/نقط|قطر|drop/.test(n)) return W('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>');
+  if(/بخاخ|سبراي|spray/.test(n)) return W('<path d="M9 9h6v12H9zM10 9V6h4v3M14 4h4"/>');
+  if(/برشام|قرص|اقراص|تابلت|tab|فوار/.test(n)) return W('<circle cx="12" cy="12" r="8"/><path d="M4.5 12h15"/>');
+  return W('<g transform="rotate(-45 12 12)"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M12 8v8"/></g>');
+}
 function productView(id){
   const p = P(id); if(!p) return; pvId = id; openSheet("product");
   const pk = getPick(id), k = p.strips>1?p.strips:1, isS = pk.u==="s" && k>1, inCart = cart[id]||0;
@@ -922,7 +937,8 @@ function productView(id){
     <div class="pv-body">
     <div class="pimg big${showPoster?" poster":""}">${thumb(showPoster ? {...p, img:p.offerImg, alts:p.offerAlts} : p)}${offerTag(p)}</div>
     <h1 class="pv-name">${escN(p.name)}</h1>
-    ${sub?`<div class="pv-sub">${esc(sub)}</div>`:""}
+    ${p.company?`<div class="pv-co"><span class="pv-colg">${p.coLogo?`<img src="${esc(p.coLogo)}" data-alts="${esc((p.coLogoAlts||[]).join("|"))}" alt="" referrerpolicy="no-referrer" onerror="imgFail(this)">`:`<svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2M8 12h2M8 16h2"/></svg>`}</span><b>${esc(coName(p.company))}</b></div>`:""}
+    ${p.type&&p.type!=="أخرى"?`<div class="pv-ty"><span class="pv-tyi">${typeIco(p.type)}</span><span>النوع:</span><b>${esc(p.type)}</b></div>`:""}
     <div class="pv-price"><span class="pv-old">${p.op&&!isS?fmt(p.price):""}</span><span class="pv-now">${isS?fmt(stripPrice(p)):(p.op?fmt(p.op):fmt(p.price))}</span></div>
     <div class="pv-unit">${isS?"سعر الشريط الواحد":"سعر العبوة الواحدة"}</div>
     ${inCart?`<div class="inc">في فاتورتك: ${ar(inCart)} ${boxWord(inCart)}</div>`:""}
